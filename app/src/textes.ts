@@ -9,10 +9,12 @@
  */
 
 import { langueCourante, traducteur } from 'aedificium-ui';
+import { CLASSEUR_EN } from './textes-classeur';
 
 const FR = {
   messages: {
     rienAExporter: 'Aucun calcul valide à exporter : corriger la saisie.',
+    excelTransversal: 'Le classeur Excel couvre l’onglet Axial : revenir à l’onglet Axial pour l’exporter.',
     nouvelleVersion: 'Une nouvelle version est disponible. Recharger maintenant ?',
   },
   clauses: {
@@ -244,6 +246,7 @@ export type Textes = typeof FR;
 const EN: Textes = {
   messages: {
     rienAExporter: 'No valid calculation to export: correct the input.',
+    excelTransversal: 'The Excel workbook covers the Axial tab: go back to the Axial tab to export it.',
     nouvelleVersion: 'A new version is available. Reload now?',
   },
   clauses: FR.clauses,
@@ -502,6 +505,7 @@ function nomEn(nom: string): string {
 }
 
 const EXACTES: Record<string, string> = {
+  ...CLASSEUR_EN,
   'γ_G (frottement négatif)': 'γ_G (downdrag)',
   'Un seul profil : les facteurs de corrélation les plus défavorables s’appliquent.':
     'Single profile: the most unfavourable correlation factors apply.',

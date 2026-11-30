@@ -40,6 +40,7 @@ import {
 } from './form';
 import { coupe, dessinTransversal, type OptionsCoupe, type OptionsTransversal } from './dessin';
 import type { ResultatTransversal } from '../../src/transversal';
+import { classeurDuCalcul, fichierExcel, TYPE_XLSX } from './excel';
 import { STYLES_TRACE } from './export';
 import { noteDuCalcul, noteTransversale } from './note';
 import { textes } from './textes';
@@ -393,6 +394,7 @@ document.addEventListener('click', (evenement) => {
 
   if (!action.startsWith('exporter-')) return;
   if (saisie.mode === 'transversal') {
+    if (action === 'exporter-excel') return montrerErreur(textes().messages.excelTransversal);
     if (dernierTr === null) return montrerErreur(textes().messages.rienAExporter);
     const tr = dernierTr;
     const note = noteTransversale(tr.calcul, tr.resultat, cartouche());
@@ -413,6 +415,10 @@ document.addEventListener('click', (evenement) => {
   } else if (action === 'exporter-coupe') {
     const trace = coupe(e.calcul, e.resultat, optionsDessin());
     telecharger('pieux-coupe.svg', svgAutonome(trace, STYLES_TRACE), 'image/svg+xml;charset=utf-8');
+  } else if (action === 'exporter-excel') {
+    const classeur = classeurDuCalcul(e.calcul, e.resultat, { ...cartouche(), titre: exige<HTMLElement>('header h1').textContent ?? 'pieux' });
+    const f = fichierExcel(classeur, e.resultat.generation);
+    telecharger(f.nom, f.octets, TYPE_XLSX);
   } else if (action === 'exporter-resultats') {
     const blocs = [
       { titre: textes().note.titreEntrees, lignes: blocEntrees(e.calcul), note: null },
