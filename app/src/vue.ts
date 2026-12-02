@@ -1,5 +1,6 @@
 /** Presentation du resultat : cartes de verification, volets, couches. Mise en forme pure : aucun calcul. */
 
+import { attributAide } from './aides';
 import { type BlocResultat, echapper, type ElementNote, type LigneResultat, type NoteDeCalcul, nombreAffiche, notationHtml, tauxAffiche } from 'aedificium-ui';
 import type { ResultatTransversal } from '../../src/transversal';
 import type { Calcul, Resultat, Saisie } from './form';
@@ -283,24 +284,24 @@ export const voletsHtml = (r: Resultat): string => {
 
 export const couchesHtml = (s: Saisie): string => {
   const d = textes();
-  const champ = (libelle: string, entree: string): string => `<label><span>${libelle}</span>${entree}</label>`;
+  const champ = (libelle: string, entree: string, cle = ''): string => `<label><span${cle ? attributAide(cle) : ''}>${libelle}</span>${entree}</label>`;
   const decimal = (attributs: string, valeur: string): string =>
     `<input type="text" inputmode="decimal" ${attributs} value="${brut(valeur)}">`;
   const couches = s.couches.map((couche, i) => {
     const valeurs = s.qb.map((_, p) =>
-      champ(`P${p + 1}`, decimal(`data-qs="${i}:${p}"`, couche.qs[p])),
+      champ(`P${p + 1}`, decimal(`data-qs="${i}:${p}"`, couche.qs[p]), 'qs'),
     ).join('');
     return `<fieldset class="couche"><legend>${echapper(d.resultats.couche)} ${i + 1}</legend>` +
       champ(echapper(d.resultats.nom), `<input type="text" data-couche="${i}" data-sous="nom" value="${echapper(couche.nom)}">`) +
-      champ(echapper(d.refus.champs.h), decimal(`data-couche="${i}" data-sous="h"`, couche.h)) +
-      champ(sym('τ_dd'), decimal(`data-couche="${i}" data-sous="tauDd"`, couche.tauDd)) +
-      `<div class="ligne-profils"><span>${sym('q_s')}</span><div class="profils-saisie">${valeurs}</div></div>` +
+      champ(echapper(d.refus.champs.h), decimal(`data-couche="${i}" data-sous="h"`, couche.h), 'couche/h') +
+      champ(sym('τ_dd'), decimal(`data-couche="${i}" data-sous="tauDd"`, couche.tauDd), 'couche/tauDd') +
+      `<div class="ligne-profils"><span${attributAide('qs')}>${sym('q_s')}</span><div class="profils-saisie">${valeurs}</div></div>` +
       `<button type="button" data-action="retirer-couche" data-couche="${i}">−</button>` +
       `</fieldset>`;
   }).join('');
 
-  const pointes = `<div class="ligne-profils"><span>${sym('q_b')}</span><div class="profils-saisie">` +
-    s.qb.map((qb, p) => champ(`P${p + 1}`, decimal(`data-qb="${p}"`, qb))).join('') + `</div></div>`;
+  const pointes = `<div class="ligne-profils"><span${attributAide('qb')}>${sym('q_b')}</span><div class="profils-saisie">` +
+    s.qb.map((qb, p) => champ(`P${p + 1}`, decimal(`data-qb="${p}"`, qb), 'qb')).join('') + `</div></div>`;
 
   return `<div class="couches">${couches}</div><div class="pointes">${pointes}</div>`;
 };
@@ -336,9 +337,9 @@ export const couchesTrHtml = (s: Saisie): string => {
       `<td><select data-couche="${i}" data-sous="yf">${options(e.yf, c.yf)}</select></td>` +
       `<td><button type="button" data-action="retirer-couche" data-couche="${i}">−</button></td></tr>`;
   }).join('');
-  const th = (h: string, n = true) => `<th${n ? ' class="n"' : ''}>${h}</th>`;
-  return `<div class="defile"><table class="sol"><thead><tr>${th(echapper(d.resultats.couche), false)}${th('h (m)')}` +
-    `${th('', false)}${th(sym('γ'))}${th(sym('γ_sat'))}${th('φ′ (°)')}${th('c′ (kPa)')}${th(`${sym('c_u')} (kPa)`)}${th(`${sym('y_f')} (C.11)`, false)}<th></th></tr></thead>` +
+  const th = (h: string, n = true, cle = '') => `<th${n ? ' class="n"' : ''}${cle ? attributAide(`tr/${cle}`) : ''}>${h}</th>`;
+  return `<div class="defile"><table class="sol"><thead><tr>${th(echapper(d.resultats.couche), false)}${th('h (m)', true, 'h')}` +
+    `${th('', false, 'comportement')}${th(sym('γ'), true, 'gamma')}${th(sym('γ_sat'), true, 'gammaSat')}${th('φ′ (°)', true, 'phi')}${th('c′ (kPa)', true, 'c')}${th(`${sym('c_u')} (kPa)`, true, 'cu')}${th(`${sym('y_f')} (C.11)`, false, 'yf')}<th></th></tr></thead>` +
     `<tbody>${lignes}</tbody></table></div>`;
 };
 
